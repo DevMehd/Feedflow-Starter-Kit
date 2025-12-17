@@ -11,7 +11,8 @@ class UpdateSurveyRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        $survey = $this->route('survey');
+        return auth()->check() && auth()->id() === $survey->user_id;
     }
 
     /**

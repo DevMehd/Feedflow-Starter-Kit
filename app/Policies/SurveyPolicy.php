@@ -29,7 +29,15 @@ class SurveyPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        $organizationId = session('organization_id');
+
+        if (!$organizationId) {
+            return false;
+        }
+
+        return $user->organizations()
+            ->where('organizations.id', $organizationId)
+            ->exists();
     }
 
     /**
@@ -37,7 +45,13 @@ class SurveyPolicy
      */
     public function update(User $user, Survey $survey): bool
     {
-        return false;
+        if ($user->id === $survey->user_id) {
+            return true;
+        }
+        return $user->organizations()
+            ->where('organizations.id', $survey->organization_id)
+            ->wherePivot('role', 'admin')
+            ->exists();
     }
 
     /**
@@ -45,7 +59,13 @@ class SurveyPolicy
      */
     public function delete(User $user, Survey $survey): bool
     {
-        return false;
+        if ($survey->user_id === $user->id) {
+            return true;
+        }
+        return $user->organizations()
+            ->where('organizations.id', $survey->organization_id)
+            ->wherePivot('role', 'admin')
+            ->exists();
     }
 
     /**
