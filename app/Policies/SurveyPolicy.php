@@ -13,7 +13,7 @@ class SurveyPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -21,7 +21,8 @@ class SurveyPolicy
      */
     public function view(User $user, Survey $survey): bool
     {
-        return false;
+        // Owner or member of the organization
+        return $this->isMemberOfOrganization($user, $survey);
     }
 
     /**
@@ -29,7 +30,7 @@ class SurveyPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -37,7 +38,8 @@ class SurveyPolicy
      */
     public function update(User $user, Survey $survey): bool
     {
-        return false;
+        // Only the creator or admin of the organization
+        return $user->id === $survey->user_id || $this->isAdminOfOrganization($user, $survey);
     }
 
     /**
@@ -45,7 +47,8 @@ class SurveyPolicy
      */
     public function delete(User $user, Survey $survey): bool
     {
-        return false;
+        // Only the creator or admin of the organization
+        return $user->id === $survey->user_id || $this->isAdminOfOrganization($user, $survey);
     }
 
     /**
@@ -63,4 +66,28 @@ class SurveyPolicy
     {
         return false;
     }
+
+    protected function isMemberOfOrganization(User $user, Survey $survey): bool
+    {
+        if ($user->id === $survey->organization->user_id) {
+            return true;
+        }
+
+        return $user->organizations()
+            ->where('organizations.id', $survey->organization_id)
+            ->exists();
+    }
+
+    protected function isAdminOfOrganization(User $user, Survey $survey): bool
+    {
+        if ($user->id === $survey->organization->user_id) {
+            return true;
+        }
+
+        return $user->organizations()
+            ->where('organizations.id', $survey->organization_id)
+            ->wherePivot('role', 'admin')
+            ->exists();
+    }
 }
+
