@@ -1,4 +1,3 @@
-{{-- @dd(Auth::user(), Auth::user()->organizations) --}}
 <x-app-layout>
 
     <x-slot name="header">
