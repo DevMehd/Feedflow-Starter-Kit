@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SurveyController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -28,6 +29,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{organization}', [OrganizationController::class, 'destroy'])->name('destroy');
         Route::post('/{organization}/members', [OrganizationController::class, 'addMember'])->name('members.store');
         Route::delete('/{organization}/members/{user}', [OrganizationController::class, 'removeMember'])->name('members.destroy');
+    });
+
+Route::prefix('surveys/')->group(function () {
+    Route::get('/surveys', [SurveyController::class, 'index'])->name('surveys.show');
+    Route::get('/surveys/create', [SurveyController::class, 'create'])->name('surveys.create');
+    Route::post('/surveys', [SurveyController::class, 'store'])->name('surveys.store');
     });
 });
 
