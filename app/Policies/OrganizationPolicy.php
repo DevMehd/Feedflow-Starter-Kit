@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Organization;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class OrganizationPolicy
 {
@@ -13,7 +12,7 @@ class OrganizationPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -21,7 +20,7 @@ class OrganizationPolicy
      */
     public function view(User $user, Organization $organization): bool
     {
-        return false;
+        return $this->isMember($user, $organization);
     }
 
     /**
@@ -29,7 +28,7 @@ class OrganizationPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -37,7 +36,7 @@ class OrganizationPolicy
      */
     public function update(User $user, Organization $organization): bool
     {
-        return false;
+        return $this->isAdmin($user, $organization);
     }
 
     /**
@@ -45,7 +44,7 @@ class OrganizationPolicy
      */
     public function delete(User $user, Organization $organization): bool
     {
-        return false;
+        return $this->isAdmin($user, $organization);
     }
 
     /**
@@ -62,5 +61,28 @@ class OrganizationPolicy
     public function forceDelete(User $user, Organization $organization): bool
     {
         return false;
+    }
+
+    protected function isMember(User $user, Organization $organization): bool
+    {
+        if ($user->id === $organization->user_id) {
+            return true;
+        }
+
+        return $user->organizations()
+            ->where('organizations.id', $organization->id)
+            ->exists();
+    }
+
+    protected function isAdmin(User $user, Organization $organization): bool
+    {
+        if ($user->id === $organization->user_id) {
+            return true;
+        }
+
+        return $user->organizations()
+            ->where('organizations.id', $organization->id)
+            ->wherePivot('role', 'admin')
+            ->exists();
     }
 }
