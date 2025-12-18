@@ -4,7 +4,6 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SurveyController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\SurveyController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -40,7 +39,7 @@ Route::prefix('surveys/')->group(function () {
     Route::post('/surveys/{survey}/questions', [SurveyController::class, 'storeQuestion'])
     ->name('surveys.questions.store');
 
-});
+    });
 });
 
 require __DIR__.'/auth.php';
