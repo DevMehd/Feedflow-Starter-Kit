@@ -11,7 +11,22 @@ class DeleteSurveyRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        // If a survey route parameter exists, treat this as an update check
+        $survey = $this->route('survey');
+        if ($survey) {
+            return $this->user()?->can('update', $survey);
+        }
+
+        // For store requests, determine organization from request input or session
+        $organizationId = $this->input('organization_id') ?? session('organization_id');
+
+        if (! $organizationId) {
+            return false;
+        }
+
+        return $this->user()?->organizations()
+            ->where('organizations.id', $organizationId)
+            ->exists();
     }
 
     /**

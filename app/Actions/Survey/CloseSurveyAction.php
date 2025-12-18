@@ -13,9 +13,11 @@ final class CloseSurveyAction
      * @param SurveyDTO $dto
      * @return array
      */
-    public function handle(SurveyDTO $dto): array
+     public function handle(Survey $survey): void
     {
-        return DB::transaction(function () use ($dto) {
+        DB::transaction(function () use ($survey) {
+
+            $survey->delete();
         });
     }
 }

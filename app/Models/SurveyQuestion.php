@@ -1,4 +1,4 @@
-<?php
+<<?php
 
 namespace App\Models;
 
@@ -9,13 +9,17 @@ class SurveyQuestion extends Model
 {
     use HasFactory;
 
-    protected $table    = 'survey_questions';
-    public $timestamps  = true;
+    protected $table = 'survey_questions';
+    public $timestamps = true;
+
     protected $fillable = [
-        'id', 'survey_id',
-        'title', 'question_type', 'options',
-        'created_at', 'updated_at'
+        'survey_id',
+        'title',
+        'question_type',
+        'options',
     ];
+
     protected $casts = [
+        'options' => 'array', 
     ];
 }

@@ -4,6 +4,7 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SurveyController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SurveyController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -35,7 +36,11 @@ Route::prefix('surveys/')->group(function () {
     Route::get('/surveys', [SurveyController::class, 'index'])->name('surveys.show');
     Route::get('/surveys/create', [SurveyController::class, 'create'])->name('surveys.create');
     Route::post('/surveys', [SurveyController::class, 'store'])->name('surveys.store');
-    });
+    Route::delete('/{survey}', [SurveyController::class, 'destroy'])->name('surveys.destroy');
+    Route::post('/surveys/{survey}/questions', [SurveyController::class, 'storeQuestion'])
+    ->name('surveys.questions.store');
+
+});
 });
 
 require __DIR__.'/auth.php';

@@ -2,30 +2,24 @@
 
 namespace App\DTOs;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\Survey\StoreSurveyQuestionRequest;
 
-final class SurveyDTO
+class SurveyDTO
 {
-    private function __construct(
-        public readonly int $user_id,
-        public readonly int $organization_id,
+    public function __construct(
+        public readonly int $survey_id,
         public readonly string $title,
-        public readonly string $description,
-        public readonly string $start_date,
-        public readonly string $end_date,
-        public readonly bool $is_anonymous,
+        public readonly string $question_type,
+        public readonly ?array $options,
     ) {}
 
-    public static function fromRequest(Request $request): self
+    public static function fromRequest(StoreSurveyQuestionRequest $request, int $surveyId): self
     {
         return new self(
-            user_id: $request->user()->id,
-            organization_id: $request->input('organization_id'),
-            title: $request->input('title'),
-            description: $request->input('description'),
-            start_date: $request->input('start_date'),
-            end_date: $request->input('end_date'),
-            is_anonymous: $request->input('is_anonymous'),
+            survey_id: $surveyId,
+            title: $request->title,
+            question_type: $request->question_type,
+            options: $request->options,
         );
     }
 }

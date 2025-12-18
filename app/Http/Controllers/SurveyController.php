@@ -2,39 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Survey\StoreSurveyAction;
-use App\Http\Requests\Survey\StoreSurveyRequest;
+use App\Actions\Survey\StoreSurveyQuestionAction;
 use App\DTOs\SurveyDTO;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use App\Http\Requests\Survey\StoreSurveyQuestionRequest;
+use App\Models\Survey;
+use Illuminate\Http\RedirectResponse;
 
 class SurveyController extends Controller
 {
-    /**
-     * Show survey creation form. If `organization_id` is present in the query
-     * string we try to load the organization for pre-filling the form.
-     */
-    public function create(Request $request)
-    {
-        $organization = null;
+    public function storeQuestion(
+        Survey $survey,
+        StoreSurveyQuestionRequest $request,
+        StoreSurveyQuestionAction $action
+    ): RedirectResponse {
 
-        if ($request->filled('organization_id')) {
-            $organization = $request->user()?->organizations()->find($request->input('organization_id'));
-        }
+        
 
-        return view('surveys.create', compact('organization'));
-    }
+        $dto = SurveyDTO::fromRequest($request, $survey->id);
+        $action->handle($dto);
 
-    public function store(StoreSurveyRequest $request, StoreSurveyAction $action) : JsonResponse
-    {
-        // Build DTO from the validated request and call the action
-        $dto = SurveyDTO::fromRequest($request);
-
-        $survey = $action->handle($dto);
-
-        return response()->json([
-            'message' => 'Survey created successfully.',
-            'data'    => $survey,
-        ], 201);
+        return redirect()->back()->with('success', 'Question ajoutée.');
     }
 }
