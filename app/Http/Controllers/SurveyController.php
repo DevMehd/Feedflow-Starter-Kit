@@ -129,4 +129,3 @@ class SurveyController extends Controller
             ->with('success', 'Sondage supprimé avec succès.');
     }
 }
-

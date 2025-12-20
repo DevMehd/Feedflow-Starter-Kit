@@ -75,6 +75,12 @@
                             {{ __('Surveys') }}
                         </x-nav-link>
                     @endif
+
+                    @if ($currentOrganization ?? null)
+                        <x-nav-link :href="route('surveys.create', ['organization_id' => $currentOrganization->id])" :active="request()->routeIs('surveys.create')">
+                            {{ __('Create Survey') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -154,6 +160,12 @@
 
                 <x-responsive-nav-link :href="route('surveys.index')" :active="request()->routeIs('surveys.*')">
                     {{ __('Surveys') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if ($currentOrganization ?? null)
+                <x-responsive-nav-link :href="route('surveys.create', ['organization_id' => $currentOrganization->id])" :active="request()->routeIs('surveys.create')">
+                    {{ __('Create Survey') }}
                 </x-responsive-nav-link>
             @endif
         </div>
